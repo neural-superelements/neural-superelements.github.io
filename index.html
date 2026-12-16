@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="assets/fonts/epilogue.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="Compare a neural superelement (NSE) trained on 2.5D parts with a fine finite element model (fine FEM) on unseen 3D parts and larger assemblies.">
+<title>Harmonic-mapped neural superelements for 3D elastoplasticity</title><link rel="stylesheet" href="assets/katex.min.css"><link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/data.js"></script><script defer src="assets/site.js"></script></head><body>
+<div class="masthead" id="top">
+<div class="institutions">
+<div class="eth-group">
+<img src="assets/eth-logo-pos.png" alt="ETH Zurich" width="775" height="283">
+<img src="assets/amlz.png" alt="Advanced Manufacturing Lab" width="983" height="363">
+</div>
+<img class="seal" src="assets/Peking_University_seal.svg" alt="Peking University" width="146" height="146">
+</div>
+<nav aria-label="Page sections"><a href="#film">Film</a><a href="#loading">Demo</a><a href="#method">Method</a><a href="#transfer">Transfer</a><a href="#results">Results</a><a href="#citation">BibTeX</a></nav>
+</div>
+<main>
+<header id="overview"><div class="byline">
+<h1>Harmonic-mapped <span>neural superelements</span> for 3D elastoplasticity</h1>
+<div class="authors">
+<span>Yiyang Yan<sup>1</sup></span><span>Zhilang Zhang<sup>2</sup></span>
+<span>Mohamadreza Afrasiabi<sup>1</sup></span><span>Markus Bambach<sup>1</sup></span>
+</div>
+<div class="aff">
+<div><sup>1</sup>Advanced Manufacturing Lab, ETH Zurich, Zurich, Switzerland</div>
+<div><sup>2</sup>School of Advanced Manufacturing and Robotics, Peking University, Beijing, China</div>
+</div>
+<p class="lead">Our neural superelement (NSE) uses one operator trained on blocks from 2.5D parts. It generalizes to true 3D parts and larger assemblies, completing all 287 load paths on unseen parts without retraining. We use a fine finite element model (fine FEM) as our reference.</p>
+<div class="links" aria-label="Forthcoming resources"><button disabled title="Coming soon">Paper</button><button disabled title="Coming soon">arXiv</button><button disabled title="Coming soon">Code</button><span>Coming soon</span></div></div>
+<figure id="film">
+<div class="player"><div class="screen"><video controls playsinline preload="metadata" poster="assets/film-cover.jpg" aria-label="Film comparing the neural superelement (NSE) with a fine finite element model (fine FEM)" src="assets/hmo-solid.mp4"></video></div>
+<div id="transport" hidden>
+<button id="filmPlay" aria-label="Play film"><i></i></button><time id="elapsed">0:00</time>
+<div class="timeline"><input id="filmSeek" type="range" min="0" max="158" value="0" step="0.1" aria-label="Film position"><span id="chapterTicks" aria-hidden="true"></span><span id="seekTip" aria-hidden="true" hidden></span></div>
+<time id="duration">2:38</time>
+<button id="sound" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z"/><path id="waves" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/><path id="silent" d="M15 9L21 15M21 9L15 15"/></svg></button>
+<button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</div></div>
+<figcaption><label for="chapters">Chapter</label><select id="chapters" aria-label="Jump to chapter"><option value="0">Opening</option><option value="8">2.5D training to 3D transfer</option><option value="17">Block decomposition</option><option value="23">Harmonic mapping</option><option value="26">Neural inference</option><option value="31">Inside the block</option><option value="46.8">Coupling</option><option value="58.5">Face interpolation</option><option value="68">Assemble the blocks</option><option value="74">Omega clamp</option><option value="84">U-bracket</option><option value="94">Rounded clevis</option><option value="103">Load reversal</option><option value="114">Final plastic strain</option><option value="124">Larger parts</option><option value="132">Field comparison</option><option value="142">Speed vs fine FEM</option><option value="151">Credits</option></select><a href="assets/hmo-solid.mp4" download>Download MP4</a></figcaption>
+</figure>
+</header>
+<section class="hero" id="loading">
+
+<div class="between"><h2>Loading and unloading</h2><div class="choices" id="parts" role="group" aria-label="Load cases"></div></div>
+<p class="hint" id="hint">Drag along the curve to inspect the part at each load step.</p>
+<div class="stage">
+<div class="model"><canvas aria-hidden="true" hidden></canvas><img id="body" width="1000" height="806" src="assets/clevis/98.webp" alt="The rounded clevis deforms as the pin moves, with plastic strain shown in plum."></div>
+<div class="graph">
+<svg aria-describedby="hint" viewBox="0 0 520 398" role="img" aria-label="Force against pin displacement. The grey line follows fine FEM and blue markers show the NSE at the same load steps.">
+<path stroke="#b5bdc3" stroke-width="1.4" d="M20 199H499M269 47V362"/>
+<text x="269" y="27" text-anchor="middle">Force</text><text text-anchor="end" x="499" y="381">Pin motion</text>
+<path id="ref" fill="none" stroke="#8A9096" stroke-width="4" stroke-linejoin="round"/>
+<g id="samples"></g><g id="now"><circle r="10" fill="white" stroke="#215caf" stroke-width="2.5"/><circle r="5" fill="#215caf"/></g>
+</svg></div>
+<div class="note">Plastic strain</div>
+<div class="key"><span>Fine FEM</span><span>NSE</span></div>
+</div>
+<div class="controls"><button id="play" aria-label="Pause loading"><i></i></button><input aria-label="Load path" id="seek" type="range" min="0" max="41" value="0"><output id="phase">At rest</output><button id="restart" aria-label="Restart loading">Replay</button></div>
+</section>
+<section id="method"><div class="copy">
+<h2>One operator for every block</h2>
+<p>A harmonic map puts each block on a common lattice. The network predicts the plastic strain increment in each block. Shared nodes on the block faces couple the assembly in equilibrium.</p>
+</div>
+<div class="walk"><video id="demo" muted playsinline preload="none" poster="assets/method.jpg" aria-label="Training on extruded parts, transfer to unseen three-dimensional parts, harmonic mapping, neural inference and coupling" src="assets/hmo-solid.mp4"></video><div class="methodBar"><button id="motionToggle">Pause</button><input id="methodSeek" type="range" min="8" max="72.85" step=".05" value="8" aria-label="Method animation position"><span>Method animation</span></div></div>
+<div class="explore">
+<details class="lab" name="method"><summary>Block cross-section</summary>
+<p>Slide through the canonical block at a fixed load step. The gate allows plastic flow in the brown regions. The network update vanishes outside them.</p>
+<div id="planes"><figure><canvas width="32" height="32"></canvas><figcaption>Input strain</figcaption></figure><figure><canvas width="32" height="32"></canvas><figcaption>Plastic flow gate</figcaption></figure><figure><canvas width="32" height="32"></canvas><figcaption>Plastic increment</figcaption></figure></div>
+<div class="slice"><span>Front</span><input id="depth" type="range" min="0" max="31" value="23" aria-label="Section depth"><span>Back</span></div></details>
+<details class="group" name="method"><summary>Face skeleton</summary><figure><div class="pair"><a href="assets/fig_skeleton_a.png" class="zoom" aria-label="Enlarge figure. Gold rings mark the nodes shared by adjacent blocks."><img src="assets/fig_skeleton_a.png" alt="Gold rings mark the nodes shared by adjacent blocks."></a><a href="assets/fig_skeleton_b.svg" class="zoom" aria-label="Enlarge figure. Interpolated motion of fine surface nodes."><img src="assets/fig_skeleton_b.svg" alt="Interpolated motion of fine surface nodes."></a></div><figcaption>Moving a skeleton node changes the positions of nearby fine surface nodes through the interpolation operator <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="bold">P</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\mathbf{P}_j</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9722em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathbf">P</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>.</figcaption></figure></details>
+<details name="method"><summary>Full method diagram</summary><figure><a href="assets/fig_pipeline.png" class="zoom" aria-label="Enlarge figure. Harmonic map, condensation, prediction and equilibrium."><img src="assets/fig_pipeline.png" alt="Harmonic map, condensation, prediction and equilibrium."></a><figcaption>The omega clamp under pure twist.</figcaption></figure></details>
+</div></section>
+<section id="transfer">
+<h2>From 2.5D training parts to 3D assemblies</h2>
+<p>The training parts have a constant cross-section through the thickness. The test set includes curved 3D parts and assemblies with up to 2.6 times as many blocks as the largest training part.</p>
+<div id="gallery"></div></section>
+<section id="compare"><div class="copy">
+<h2>Where plastic strain accumulates</h2><p>Drag the divider to compare the final strain fields. The largest differences occur along the edges of the plastic zones.</p>
+<div class="choices" id="cases" role="group" aria-label="Plastic strain comparison"><button data-case="3" aria-pressed="true">U-bracket</button><button data-case="0" aria-pressed="false">2.5D test</button><button data-case="2" aria-pressed="false">Beyond training scale</button></div>
+</div><div class="fields">
+<div class="split"><span>Fine FEM</span><span>NSE</span>
+<div id="view"><img src="assets/fields/pA3n.png" alt="NSE plastic strain"><img src="assets/fields/pA3a.png" alt="Fine FEM plastic strain"><div id="line"></div>
+<input type="range" min="0" max="100" value="50" aria-label="Fine FEM share of comparison"></div></div>
+<div class="scale"><img src="assets/fields/keya.png" alt="Plastic strain colour scale"><div><span>0</span><span>10⁻⁴</span><span>10⁻³</span><span>10⁻²</span><span>0.14</span></div></div>
+</div><details><summary>Displacement and plastic-strain errors</summary><figure><a href="assets/fig_fields_fine.png" class="zoom" aria-label="Enlarge figure. Equivalent plastic strain and residual displacement against fine FEM."><img src="assets/fig_fields_fine.png" alt="Equivalent plastic strain and residual displacement against fine FEM."></a><figcaption>On the largest part the NSE underestimates the small residual displacement at the unloaded end.</figcaption></figure></details>
+</section>
+<section id="results"><div class="copy"><h2>Accuracy and speed</h2>
+<p>Across 23 load paths on unseen 3D parts, the median reaction error relative to fine FEM was <b>0.028</b>.</p>
+<p>Across seven load paths, the NSE achieved a <em><b>242–1,311×</b></em> speed-up over fine FEM during loading.</p></div>
+<div class="chart"><h3>Speed-up by load path</h3><div id="runs"></div></div>
+</section>
+<section id="citation"><div class="between"><h2>BibTeX</h2><button id="copy" aria-live="polite">Copy BibTeX</button></div>
+<pre>@unpublished{yanHarmonicMapped,
+  author = {Yan, Yiyang and Zhang, Zhilang and Afrasiabi, Mohamadreza and Bambach, Markus},
+  title = {Harmonic-mapped neural superelements for {3D} elastoplasticity},
+  note = {Manuscript}
+}</pre></section>
+<footer>
+<a href="#top">Back to top ↑</a></footer>
+</main><dialog id="zoom"><form method="dialog"><button>Close</button></form><img alt=""></dialog>
+</body></html>
