@@ -1,0 +1,34 @@
+# Learn on extrusions, solve in 3D: neural superelements for elastoplasticity
+
+> Project page of a research paper by Yiyang Yan, Zhilang Zhang, Mohamadreza Afrasiabi and Markus Bambach (ETH Zurich and Peking University). A neural superelement (NSE) replaces only the interior plastic solve of a block by a shared local neural operator. The elastic response is condensed exactly, and interface equilibrium is enforced by the solver.
+
+## Method
+
+- A 3D part is cut into hexahedral blocks. A harmonic map swept through the thickness places every block on one canonical lattice, following the Harmonic-Mapping Operator (HMO).
+- The plastic strain is treated as an eigenstrain, so it enters the condensed system only as a load. The elastic response of each block is statically condensed once, offline, onto a face skeleton.
+- One local neural operator, shared by all blocks, predicts the plastic-strain increment of a block.
+- A fixed-point iteration on the skeleton enforces equilibrium across blocks. The skeleton carries about 1% of the degrees of freedom of the fine mesh.
+
+## Results
+
+- Training uses block-level reference solutions from 48 extruded (2.5D) parts and no fine finite element (FEM) simulation of a whole part.
+- Without retraining, the NSE runs on true-3D parts and on parts with up to 2.6 times as many blocks as the largest training part. All 287 load paths on unseen parts ran to completion.
+- The median reaction error against the fine FEM is 2.8% over 23 load paths on true-3D parts. A finer skeleton roughly halves the error without retraining.
+- Over the load steps the NSE on one GPU is 242 to 1,311 times faster than the fine FEM on 16 CPU cores, on seven timed load paths.
+- At equal plastic-field accuracy it is faster than a coarse FEM on five of these seven paths.
+- Retrained for 316L steel, the same architecture handles combined isotropic and kinematic hardening.
+
+## Scope
+
+- Small-strain, rate-independent elastoplasticity under displacement control, without contact.
+- Parts must admit a decomposition into sweepable hexahedral blocks. Each material needs its own training data.
+
+## Topics
+
+Computational mechanics, neural superelement, static condensation, nonlinear domain decomposition, interface equilibrium, scientific machine learning, neural operators, compositional generalization, out-of-distribution generalization, scale extrapolation, elastoplasticity, history-dependent materials.
+
+## Links
+
+- [Project page](https://neural-superelements.github.io/): film, interactive demo, method, results and BibTeX
+- [Film](https://neural-superelements.github.io/assets/hmo-solid.mp4): method and results in 2:38
+- [Method diagram](https://neural-superelements.github.io/assets/fig_pipeline.png)
